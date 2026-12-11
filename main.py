@@ -66,7 +66,10 @@ def main():
     problems = validate(written)
     if problems:
         raise ValueError("round-trip check failed: " + "; ".join(problems))
-    print("Wrote %d characters to %s" % (len(ENTRY), path))
+    print(
+        "Wrote %d of %d allowed characters to %s"
+        % (len(ENTRY), MAX_CHARS, path)
+    )
     print(ENTRY)
     return 0
 
