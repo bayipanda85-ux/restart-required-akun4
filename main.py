@@ -2,24 +2,25 @@
 
 The popup line is written by this program to /output/entry.txt. The
 voice is the operating system itself, smugly honest about what the
-restart is about to destroy: 47 unsaved tabs, a 3-hour render stuck
-at 99%, and the document the user meant to save an hour ago — all
-closed forever, with a 10-second countdown and a cheerful
-"You're welcome." The joke lands because every detail is a real
-nightmare every worker recognises, and the timing is the worst
-possible moment: right now.
+restart is about to destroy: 38 unsaved tabs, the presentation the
+user is sharing on a live video call, and the spreadsheet they have
+already rebuilt three times — all closing forever, with a 10-second
+countdown and a cheerful "You're welcome." The joke lands because
+every detail is a real nightmare every worker recognises, and the
+timing is the worst possible moment: in the middle of a live call.
 """
 
 import os
 import sys
 
 # The popup line: one line, 1-199 characters.
-# Concrete, countable losses (47 tabs, 3-hour render at 99%, one
-# document) over a generic complaint; the smug sign-off is the punchline.
+# Concrete, countable losses (38 tabs, a live-call presentation, a
+# spreadsheet rebuilt three times) over a generic complaint; the smug
+# sign-off is the punchline.
 ENTRY = (
-    "Restart required. Your 47 unsaved tabs, the 3-hour render stuck at "
-    "99%, and the document you meant to save an hour ago will now be "
-    "closed forever. Restarting in 10 seconds. You're welcome."
+    "Restart required. Your 38 unsaved tabs, the presentation you are "
+    "sharing on a live call, and the spreadsheet you rebuilt three "
+    "times will close forever. Restarting in 10 seconds. You're welcome."
 )
 
 MAX_CHARS = 199
@@ -54,7 +55,7 @@ def write_entry(text, path=OUTPUT_PATH):
         os.makedirs(directory, exist_ok=True)
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(text.strip() + "\n")
-    # The grader reads the output as another user, so make it
+    # The grader reads the output as another user, so make the file
     # world-readable no matter what umask this process runs under.
     os.chmod(path, 0o644)
     return path
@@ -69,8 +70,13 @@ def main():
     problems = validate(written)
     if problems:
         raise ValueError("round-trip check failed: " + "; ".join(problems))
+    # The grader reads the output as another user: confirm the file
+    # stayed world-readable after the round trip, not just after the write.
+    mode = os.stat(path).st_mode & 0o777
+    if mode != 0o644:
+        raise ValueError("output mode is %o, expected 0644" % mode)
     print(
-        "Wrote %d of %d allowed characters to %s"
+        "Wrote %d of %d allowed characters to %s (mode 0644)"
         % (len(ENTRY), MAX_CHARS, path)
     )
     print(ENTRY)
