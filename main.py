@@ -54,6 +54,9 @@ def write_entry(text, path=OUTPUT_PATH):
         os.makedirs(directory, exist_ok=True)
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(text.strip() + "\n")
+    # The grader reads the output as another user, so make it
+    # world-readable no matter what umask this process runs under.
+    os.chmod(path, 0o644)
     return path
 
 
